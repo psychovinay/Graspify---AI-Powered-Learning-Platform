@@ -49,6 +49,8 @@ public class SecurityConfig {
                     "/api/auth/profile",
                     "/api/auth/profile/**",
                     "/api/ai/**",
+                    "/api/canvases/**",
+                    "/api/panels/**",
                     "/login/oauth2/**",
                     "/oauth2/**"
                 ).permitAll()

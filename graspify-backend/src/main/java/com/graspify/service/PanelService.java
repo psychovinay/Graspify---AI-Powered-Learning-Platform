@@ -17,7 +17,13 @@ public class PanelService {
     private final CanvasService canvasService;
 
     public List<Panel> getPanelsForCanvas(UUID canvasId) {
-        return panelRepository.findByCanvasIdOrderByOrderIndexAsc(canvasId);
+        try {
+            return panelRepository.findByCanvasIdOrderByOrderIndexAsc(canvasId);
+        } catch (Exception e) {
+            System.err.println("Error fetching panels for canvas " + canvasId + ": " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Failed to fetch panels: " + e.getMessage());
+        }
     }
 
     public Panel createPanel(UUID canvasId, Panel.PanelType type, Double x, Double y,

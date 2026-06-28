@@ -133,18 +133,15 @@ public class AuthController {
     }
 
     @PutMapping("/profile")
-    public ResponseEntity<?> updateProfile(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> updateProfile(
+            @RequestHeader("Authorization") String authHeader,
+            @RequestBody Map<String, String> body) {
         try {
-            String email = body.get("email");
+            String email = authService.getEmailFromToken(authHeader.substring(7));
             String name = body.get("name");
             String avatarUrl = body.get("avatarUrl");
             String education = body.get("education");
             String birthDate = body.get("birthDate");
-            
-            if (email == null || email.isEmpty()) {
-                return ResponseEntity.badRequest()
-                        .body(Map.of("error", "Email is required"));
-            }
             
             var user = authService.updateUserProfile(email, name, avatarUrl, education, birthDate);
             return ResponseEntity.ok(Map.of(

@@ -36,6 +36,20 @@ public class CanvasService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        // Check canvas limits based on user type
+        List<Canvas> existingCanvases = canvasRepository.findByUserAndDeletedFalseOrderByUpdatedAtDesc(user);
+        
+        if (user.getName().equals("Guest")) {
+            if (existingCanvases.size() >= 2) {
+                throw new RuntimeException("Guest canvas limit reached. Maximum 2 canvases allowed.");
+            }
+        } else {
+            // Regular users (FREE tier) have 5 canvas limit
+            if (existingCanvases.size() >= 5) {
+                throw new RuntimeException("Canvas limit reached. Maximum 5 canvases allowed for FREE users. Upgrade to create more.");
+            }
+        }
+
         Canvas canvas = Canvas.builder()
                 .user(user)
                 .title(title)

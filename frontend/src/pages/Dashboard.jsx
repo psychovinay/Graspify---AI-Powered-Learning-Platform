@@ -77,15 +77,29 @@ function Dashboard() {
 
   const handleCreate = async () => {
     if (!newTitle.trim()) return
-    if (user?.name === 'Guest' && isGuestLimitReached()) {
+    
+    // Check canvas limits for guest users
+    if (user?.name === 'Guest') {
+      if (canvases.length >= 2) {
+        console.log('Guest canvas limit reached:', canvases.length)
+        setShowLimitModal(true)
+        return
+      }
+    }
+    
+    // Check canvas limit for regular users (FREE tier)
+    if (user?.name !== 'Guest' && canvases.length >= 5) {
       setShowLimitModal(true)
       return
     }
+    
     setCreating(true)
-    incrementGuestAction()
     const canvas = await createCanvas(newTitle, newSubject)
     setCreating(false)
     if (canvas) {
+      if (user?.name === 'Guest') {
+        incrementGuestAction()
+      }
       setShowModal(false)
       setNewTitle('')
       setNewSubject('')
@@ -398,20 +412,104 @@ function Dashboard() {
         </div>
       )}
 
-      {/* Guest Limit Modal */}
+      {/* Canvas Limit Modal */}
       {showLimitModal && (
         <div style={styles.modalOverlay} onClick={() => setShowLimitModal(false)}>
           <div style={{ ...styles.modal, animation: 'scaleIn 0.2s ease both', textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ fontSize: '40px', marginBottom: '16px' }}>⏰</div>
-            <h2 style={styles.modalTitle}>Guest limit reached</h2>
+            <h2 style={styles.modalTitle}>
+              {user?.name === 'Guest' ? 'Guest limit reached' : 'Canvas limit reached'}
+            </h2>
             <p style={{ fontSize: '14px', color: '#7A7560', margin: '0 0 20px', lineHeight: 1.6 }}>
-              You've reached the guest usage limit. Sign up or log in to continue using Graspify without restrictions.
+              {user?.name === 'Guest' 
+                ? "You've reached the guest usage limit. Sign up or log in to continue using Graspify without restrictions."
+                : "You've reached the FREE tier canvas limit (5 canvases). Upgrade to a premium plan to create more canvases."
+              }
             </p>
             <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexDirection: 'column' }}>
-              <button className="btn-primary" onClick={() => navigate('/signup')} style={{ width: '100%' }}>
-                Sign up or Login
-              </button>
-              <button className="modal-cancel" onClick={() => setShowLimitModal(false)} style={{ width: '100%' }}>
+              {user?.name === 'Guest' ? (
+                <>
+                  <button 
+                    onClick={() => {
+                      setShowLimitModal(false)
+                      logout() // Clear guest session
+                      setTimeout(() => {
+                        window.location.href = '/signup'
+                      }, 100)
+                    }} 
+                    style={{ 
+                      width: '100%',
+                      padding: '12px 24px',
+                      background: '#F5C842',
+                      border: 'none',
+                      borderRadius: '10px',
+                      fontWeight: '600',
+                      color: '#2C2A1E',
+                      cursor: 'pointer',
+                      fontSize: '14px',
+                      boxShadow: '0 4px 0 #D4A800'
+                    }}
+                  >
+                    Sign up
+                  </button>
+                  <button 
+                    onClick={() => {
+                      setShowLimitModal(false)
+                      logout() // Clear guest session
+                      setTimeout(() => {
+                        window.location.href = '/login'
+                      }, 100)
+                    }} 
+                    style={{ 
+                      width: '100%',
+                      padding: '12px 24px',
+                      background: '#FFFDF4',
+                      border: '2px solid #E8E0C8',
+                      borderRadius: '10px',
+                      fontWeight: '600',
+                      color: '#7A7560',
+                      cursor: 'pointer',
+                      fontSize: '14px'
+                    }}
+                  >
+                    Login
+                  </button>
+                </>
+              ) : (
+                <button 
+                  onClick={() => {
+                    setShowLimitModal(false)
+                    navigate('/subscription')
+                  }} 
+                  style={{ 
+                    width: '100%',
+                    padding: '12px 24px',
+                    background: '#F5C842',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontWeight: '600',
+                    color: '#2C2A1E',
+                    cursor: 'pointer',
+                    fontSize: '14px',
+                    boxShadow: '0 4px 0 #D4A800'
+                  }}
+                >
+                  View Plans
+                </button>
+              )}
+              <button 
+                onClick={() => setShowLimitModal(false)} 
+                style={{ 
+                  width: '100%',
+                  padding: '12px 24px',
+                  background: 'transparent',
+                  border: 'none',
+                  fontWeight: '500',
+                  color: '#7A7560',
+                  cursor: 'pointer',
+                  fontSize: '13px'
+                }}
+              >
                 Maybe later
               </button>
             </div>

@@ -20,7 +20,7 @@ public class Panel {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "canvas_id")
     @com.fasterxml.jackson.annotation.JsonIgnore
     private Canvas canvas;
@@ -37,7 +37,6 @@ public class Panel {
     private Double width;
     private Double height;
 
-    @Lob
     @Column(columnDefinition = "TEXT")
     private String content;
 
